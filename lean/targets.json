@@ -14,12 +14,12 @@
       "kind": "open-question",
       "reading": {
         "en": {
-          "statement": "For a positive integer $n$, the associated Mersenne graph $\\mathcal{M}_n$ has as vertices the binary words of length $n$ in which every circular run of ones is immediately followed by a strictly longer run of zeros. Two vertices are adjacent when their Hamming distance is one.\n\nLet $c_{n,k}$ count the vertex subsets of $\\mathcal{M}_n$ whose induced subgraph is isomorphic to the Boolean hypercube $Q_k$. Its cube polynomial is $C_n(x)=\\sum_{k=0}^n c_{n,k}x^k$. Determine $C_n(x)$ for every $n\\ge 1$ by proving that $S(z)=\\sum_{n\\ge 1}C_n(x)z^n$ satisfies\n$$\nS(z)(1-z^2)D=N(1-z^2)-2z^2D,qquad\nD=1-z-z^2-xz^3-x(1+x)z^5,qquad\nN=z+2z^2+3xz^3+5x(1+x)z^5.\n$$",
+          "statement": "For a positive integer $n$, the associated Mersenne graph $\\mathcal{M}_n$ has as vertices the binary words of length $n$ in which every circular run of ones is immediately followed by a strictly longer run of zeros. Two vertices are adjacent when their Hamming distance is one.\n\nLet $c_{n,k}$ count the vertex subsets of $\\mathcal{M}_n$ whose induced subgraph is isomorphic to the Boolean hypercube $Q_k$. Its cube polynomial is $C_n(x)=\\sum_{k=0}^n c_{n,k}x^k$. Determine $C_n(x)$ for every $n\\ge 1$ by proving that $S(z)=\\sum_{n\\ge 1}C_n(x)z^n$ satisfies\n$$\nS(z)(1-z^2)D=N(1-z^2)-2z^2D,\\qquad\nD=1-z-z^2-xz^3-x(1+x)z^5,\\qquad\nN=z+2z^2+3xz^3+5x(1+x)z^5.\n$$",
           "title": "Cube polynomials of associated Mersenne graphs",
           "value": "A single generating series determines the number of induced hypercubes in every dimension and at every positive graph length."
         },
         "zh": {
-          "statement": "对正整数 $n$，关联梅森图 $\\mathcal{M}_n$ 的顶点是长度为 $n$ 的二进制串。在循环排列中，每段连续的 $1$ 紧接着一段严格更长的连续 $0$，这里的每一段都是极大的。两个顶点的汉明距离为 $1$ 时相邻。\n\n令 $c_{n,k}$ 为 $\\mathcal{M}_n$ 中诱导子图同构于布尔超立方体 $Q_k$ 的顶点子集数。其立方体多项式为 $C_n(x)=\\sum_{k=0}^n c_{n,k}x^k$。对每个 $n\\ge 1$ 求出 $C_n(x)$，具体地，证明 $S(z)=\\sum_{n\\ge 1}C_n(x)z^n$ 满足\n$$\nS(z)(1-z^2)D=N(1-z^2)-2z^2D,qquad\nD=1-z-z^2-xz^3-x(1+x)z^5,qquad\nN=z+2z^2+3xz^3+5x(1+x)z^5.\n$$",
+          "statement": "对正整数 $n$，关联梅森图 $\\mathcal{M}_n$ 的顶点是长度为 $n$ 的二进制串。在循环排列中，每段连续的 $1$ 紧接着一段严格更长的连续 $0$，这里的每一段都是极大的。两个顶点的汉明距离为 $1$ 时相邻。\n\n令 $c_{n,k}$ 为 $\\mathcal{M}_n$ 中诱导子图同构于布尔超立方体 $Q_k$ 的顶点子集数。其立方体多项式为 $C_n(x)=\\sum_{k=0}^n c_{n,k}x^k$。对每个 $n\\ge 1$ 求出 $C_n(x)$，具体地，证明 $S(z)=\\sum_{n\\ge 1}C_n(x)z^n$ 满足\n$$\nS(z)(1-z^2)D=N(1-z^2)-2z^2D,\\qquad\nD=1-z-z^2-xz^3-x(1+x)z^5,\\qquad\nN=z+2z^2+3xz^3+5x(1+x)z^5.\n$$",
           "title": "关联梅森图的立方体多项式",
           "value": "一个生成级数同时确定每个正长度的关联梅森图中各维诱导超立方体的个数。"
         }
@@ -32,8 +32,8 @@
         "locator": "§6, p. 18, Question 6.3 and the definition of the cube polynomial immediately preceding it.",
         "path": "README.md",
         "prior_credit": "Jianxin Wei and Yujun Yang asked for the cube polynomial in Question 6.3 of the 2024 preprint. Their Theorems 3.1 and 3.8 concern the vertex and edge counts. The TrureTuring project proves the full generating series identity in D5.S3.Combinatorics.Hamming.AssociatedMersenneCubePolynomial.result at commit 837f9c718ae0607cf45876459311ba4677717d22.",
-        "revision": "dc4041fd43ef25c4d2054a055705b8db99daa317",
-        "sha256": "553a44bafebcf8a96bc2fc459c3c13e40776d31b9610fd74a55f469643c95585"
+        "revision": "139e11c0f35ff195a70e6031889faf8a4fc5c480",
+        "sha256": "6d3c0d58f00605ac97f2feee7c7b0edecc04b8c80f9edc2527bbe1024454aa6d"
       },
       "state": "preparing",
       "target_digest": "070893618bc9dfa4b04bf5a4277e6b6ce85a43b73e266093183523f43671d392"
