@@ -24,6 +24,30 @@
           "value": "一个生成级数同时确定每个正长度的关联梅森图中各维诱导超立方体的个数。"
         }
       },
+      "review": {
+        "boundary_cases": "Length zero is omitted from S. The Section 1 convention gives its polynomial 1 independently, while Section 3.1 uses zero vertices at n = 0. Dimension zero counts vertices. The all-zero word exists for every positive length.",
+        "correspondence": {
+          "conclusion": "The cleared identity determines C_n(x) for every positive n, because the multiplier has z-constant coefficient 1 in the integer polynomial coefficient ring.",
+          "correspondence": "Modular indexing preserves wraparound, Finsets represent induced graph copies, and coefficient extraction from the power series recovers the exact polynomial. Dimensions above n vanish by cardinality.",
+          "definitions": "The paper's labelled cyclic words and Hamming adjacency define the graph. Each induced copy is its vertex subset and has the graph structure inherited from the whole graph.",
+          "hypotheses": "A nonempty one-run of length r is immediately followed by at least r + 1 zeros. All positive lengths and all dimensions are included in the counts.",
+          "reviewer": "site-review-3CDWvGEghTjO9ulUW-nkk_B69qqPl-udeQc0zB7KuW4",
+          "scope": "The fixed source is the July 2024 arXiv v1 preprint. The paper's Theorems 3.1 and 3.8 concern vertices and edges. TrureTuring proves the full identity for Question 6.3.",
+          "source_statement": "Wei and Yang's arXiv:2407.08237v1, p. 18, Question 6.3 asks for the cube polynomial of the associated Mersenne graph at arbitrary length, using the preceding induced-copy definition."
+        },
+        "dependencies": "The target imports Mathlib graph, Hamming, formal power series and finite cardinality definitions. The verified solution imports TrureTuring's fixed AssociatedMersenneCubePolynomial module and uses result at line 945.",
+        "domains": "Lengths and dimensions are natural numbers. Each vertex is a Boolean function on Fin n, and the generating series is over ℤ[x]. The theorem determines every positive length.",
+        "evidence": {
+          "audit_sha256": "31c9aac307b6549fde29aa6b4e4cf9ecafc3b601dc3a71de5d21a7806c6c7c8c",
+          "owner_pull_request": 1,
+          "proposal_sha256": "a5b1bc83e98eef3469345a3bebea11a792f6ecb55e7bd5f2b2323c505f035d8d"
+        },
+        "nonvacuity": "At n = 3 the all-zero word and the three singleton-one words form a star, yielding 4 + 3x. The multiplier is invertible, so the identity gives a unique polynomial sequence.",
+        "preparer": "site-publication-139e11c0f35ff195a70e6031889faf8a4fc5c480",
+        "reviewer": "site-review-3CDWvGEghTjO9ulUW-nkk_B69qqPl-udeQc0zB7KuW4",
+        "source_sha256": "6d3c0d58f00605ac97f2feee7c7b0edecc04b8c80f9edc2527bbe1024454aa6d",
+        "target_digest": "070893618bc9dfa4b04bf5a4277e6b6ce85a43b73e266093183523f43671d392"
+      },
       "source": {
         "authors": [
           "Jianxin Wei",
@@ -35,7 +59,7 @@
         "revision": "139e11c0f35ff195a70e6031889faf8a4fc5c480",
         "sha256": "6d3c0d58f00605ac97f2feee7c7b0edecc04b8c80f9edc2527bbe1024454aa6d"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "070893618bc9dfa4b04bf5a4277e6b6ce85a43b73e266093183523f43671d392"
     }
   }

@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The all-zero word has no positive one-run. The all-one word fails the existence of a zero at positive n. Modulo n handles runs crossing the last index.",
+      "clause": "circular-runs",
+      "conclusion": "The offsets j = 0 through r impose r + 1 consecutive zeros just after r ones, which is equivalent to the following zero-run having strictly greater length.",
+      "definitions": "A maximal nonempty one-run of length r starts just after a zero, has r ones, and ends just before a zero. The predecessor and the additions in Lean use indices modulo n.",
+      "dependencies": "The graph definition uses Fin-indexed Boolean words and cyclic addition. These definitions require no combinatorial theorem from the upstream proof.",
+      "hypotheses": "The initial disjunction requires a zero at positive length, and the implication checks every pair i, r satisfying the run-start predicate. If r is zero the consequent follows from the zero at i.",
+      "nonvacuity": "The all-zero word is admitted at every n. Each of the three labelled rotations of 100 satisfies the rule at n = 3.",
+      "quantifiers": "At each positive n the predicate ranges over every labelled Boolean word and tests every cyclic run start and its length.",
+      "scope_and_credit": "Section 1, pp. 3–4, of Wei and Yang's arXiv:2407.08237v1 gives the circular rule and represents vertices by words in B^n.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For n = 1 or n = 2 the only admitted word is the all-zero word. At n = 3 it is adjacent to each of the three weight-one words.",
+      "clause": "hamming-adjacency",
+      "conclusion": "The equation hammingDist u v = 1 selects exactly the edges of the paper's graph. Symmetry and zero self-distance make it a simple graph.",
+      "definitions": "The paper defines Hamming distance as the number of disagreeing bits. Mathlib hammingDist counts that finite set on Fin n.",
+      "dependencies": "The graph uses Mathlib InformationTheory.Hamming and SimpleGraph.induce. The same full hypercube definition is used for Q_k.",
+      "hypotheses": "The induced graph restricts both endpoints to admissible words and preserves their full hypercube adjacency.",
+      "nonvacuity": "The paper's examples at n = 3 have four distinct labelled vertices and three edges, which follow by comparing their coordinates.",
+      "quantifiers": "For each n and each pair of words admitted by the circular condition, the graph checks their coordinate disagreements.",
+      "scope_and_credit": "Section 1, pp. 1–4, defines the Hamming metric and both Q_n and M_n. Figure 1 displays the labels of rotations separately.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Q_0 has one vertex, so c_{n,0} counts all admissible words. Q_1 is one edge, so c_{n,1} counts unordered adjacent pairs.",
+      "clause": "induced-cubes",
+      "conclusion": "Nat.card counts each qualifying finset once, independently of the number of graph isomorphisms. The monomial at k puts this cardinality at x^k.",
+      "definitions": "A finset is one vertex subset, induce retains all edges on it, and Nonempty of graph isomorphisms is a proposition that tests the subset.",
+      "dependencies": "The finite-subset cardinality and graph isomorphism express the count directly. The dimension cutoff follows from 2^k ≤ 2^n.",
+      "hypotheses": "The vertex set lies inside the 2^n Boolean words. An induced Q_k contains 2^k vertices, so k > n is impossible.",
+      "nonvacuity": "The all-zero singleton supplies a Q_0 at every n. At n = 3 the star has polynomial 4 + 3x.",
+      "quantifiers": "The count is defined for every pair n, k of natural numbers, and the sum includes every dimension through n.",
+      "scope_and_credit": "Section 6, p. 18, defines the count over all induced copies of Q_k and asks Question 6.3. Theorems 3.1 and 3.8 give the vertex and edge specializations.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Section 1 gives M_0 as the empty-word singleton, yielding C_0(x) = 1. Section 3.1 also lists zero vertices at n = 0. The series deliberately uses positive lengths.",
+      "clause": "positive-length-series",
+      "conclusion": "Consequently extracting z^n for any n ≥ 1 recovers C_n(x). The pair n = 0, k = 0 can be evaluated separately.",
+      "definitions": "PowerSeries.mk assembles the coefficient function. The coefficient map ℕ → ℤ preserves the polynomial and embeds its natural counts.",
+      "dependencies": "The coefficient ring is Polynomial ℤ. A formal series uses coefficient arithmetic and has no analytic convergence hypothesis.",
+      "hypotheses": "The branch n = 0 sets only the constant term of S to zero. The branch n > 0 carries the polynomial at its original index.",
+      "nonvacuity": "Consistent with Figure 1, n = 1 and n = 2 each have polynomial 1, so the initial coefficients of S are 0, 1, and 1.",
+      "quantifiers": "For each natural n the constructor specifies the z^n coefficient, with the graph polynomial used at every positive n.",
+      "scope_and_credit": "The boundary statement names the Section 1 convention on p. 4. The positive series is the TrureTuring formulation of the full positive-length Question 6.3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The right side of the cleared identity has constant coefficient zero. Dividing also gives initial positive coefficients 1, 1, and 4 + 3x.",
+      "clause": "determining-identity",
+      "conclusion": "Multiplying by the unit inverse gives S = N/D − 2z²/(1−z²). Thus the identity computes every cube polynomial requested in Question 6.3.",
+      "definitions": "amcX is the constant series with coefficient Polynomial.X, and amcZ is the series indeterminate. The displayed numerator and denominator agree term by term.",
+      "dependencies": "Lean reduces the frozen proposition to the fixed upstream claim by rfl. The proof counts coordinate subcubes using run endpoints and a marked block generating series.",
+      "hypotheses": "The coefficient ring permits the displayed subtraction. The z-constant coefficient of each denominator factor is 1, so their product is a unit.",
+      "nonvacuity": "The series of actual graph counts is fixed before the equality, so the theorem determines that particular sequence rather than merely providing a series satisfying a recurrence.",
+      "quantifiers": "Equality of the two formal series means equality of their z^n coefficients for every n, as polynomials in x.",
+      "scope_and_credit": "Wei and Yang posed Question 6.3 on p. 18. The formula is credited to TrureTuring, with result at line 945 and Blueprint Theorem 1.10 at commit 837f9c718ae0607cf45876459311ba4677717d22.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both readings use the Section 1 empty-word convention to assign C_0(x) = 1 separately. The positive-length series S has constant coefficient zero.",
+      "clause": "bilingual-statement",
+      "conclusion": "The two displays have identical formula bytes including both TeX spacing commands. Their cleared equality and the definitions of D and N agree with the Lean target.",
+      "definitions": "The Chinese text explicitly calls the runs maximal and defines the hypercube copies by isomorphism of induced subgraphs. This agrees with §§1 and 6 of the paper.",
+      "dependencies": "The frozen Lean source defines the cyclic admissibility test, induced hypercube enumeration and formal series through the final equality.",
+      "hypotheses": "The Chinese statement requires a strictly longer circular zero-run after each one-run and defines adjacency by one differing bit.",
+      "nonvacuity": "The rule admits the all-zero word at every positive length. For n = 3 the three labelled weight-one words yield three edges and no induced higher cube.",
+      "quantifiers": "Both readings ask for the polynomial at every positive length and include every possible dimension from zero through n.",
+      "scope_and_credit": "The fixed preprint names Wei and Yang and asks Question 6.3. The displayed formula and its complete formal proof are attributed to the pinned TrureTuring result.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "a5b1bc83e98eef3469345a3bebea11a792f6ecb55e7bd5f2b2323c505f035d8d",
+  "repository": "lean4human/L4H-20261209-053926-1ED1-WeiYangAssociatedMersenneCubePolynomial",
+  "reviewer_operation": "site-review-3CDWvGEghTjO9ulUW-nkk_B69qqPl-udeQc0zB7KuW4",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Section 1, pp. 1–4, defines labelled binary words, Hamming adjacency, and the circular run rule. Section 6, p. 18, defines cube polynomial coefficients by counting all induced copies of Q_k and asks for the polynomial of M_n. The Lean graph tests all maximal positive one-runs on the circle, and its count picks one finset per induced copy. The bound k ≤ n follows from 2^k ≤ 2^n for a copy inside Q_n. In ℤ[x][[z]], both factors of the multiplier have constant coefficient 1, so the cleared formula fixes C_n(x) at all positive lengths. Section 1's empty-word convention gives C_0(x) = 1 separately. Section 3.1 gives a conflicting count at n = 0, which does not enter the positive series. The paper gives vertex and edge counts in Theorems 3.1 and 3.8. The full formula is credited to the fixed TrureTuring theorem. The degree distribution and Hamiltonian cycle and path questions are the distinct Questions 6.2 and 6.1. The bilingual revision uses the same three displayed expressions and restores both TeX spacing commands in each reading.",
+  "source_digest": "6d3c0d58f00605ac97f2feee7c7b0edecc04b8c80f9edc2527bbe1024454aa6d",
+  "target_id": "proposition"
+}
