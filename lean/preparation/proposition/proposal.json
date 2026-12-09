@@ -1,0 +1,106 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For a positive integer $n$, the associated Mersenne graph $\\mathcal{M}_n$ has as vertices the binary words of length $n$ in which every circular run of ones is immediately followed by a strictly longer run of zeros.",
+      "id": "circular-runs",
+      "lean_fragment": "private def amcCyclicAdd {n : ℕ} (i : Fin n) (j : ℕ) : Fin n :=\n  letI : NeZero n := ⟨Nat.ne_of_gt (Nat.zero_lt_of_lt i.isLt)⟩\n  Fin.ofNat n (i.val + j)\n\nprivate def amcPredecessor {n : ℕ} (i : Fin n) : Fin n :=\n  letI : NeZero n := ⟨Nat.ne_of_gt (Nat.zero_lt_of_lt i.isLt)⟩\n  Fin.ofNat n (i.val + n - 1)\n\nprivate def amcOneRunStart {n : ℕ} (w : Fin n → Bool) (i : Fin n) (r : ℕ) : Prop :=\n  w (amcPredecessor i) = false ∧\n    (∀ j < r, w (amcCyclicAdd i j) = true) ∧\n    w (amcCyclicAdd i r) = false\n\n/-- Each circular run of ones is immediately followed by a longer run of zeros. -/\ndef amcAdmissible {n : ℕ} (w : Fin n → Bool) : Prop :=\n  (n = 0 ∨ ∃ i, w i = false) ∧\n    ∀ i r, amcOneRunStart w i r → ∀ j ≤ r, w (amcCyclicAdd (amcCyclicAdd i r) j) = false",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Two vertices are adjacent when their Hamming distance is one.",
+      "id": "hamming-adjacency",
+      "lean_fragment": "Adj u v := hammingDist u v = 1\n  symm := ⟨fun u v h => (hammingDist_comm v u).trans h⟩\n  loopless := ⟨fun u => by simp⟩\n\ndef amcGraph (n : ℕ) : SimpleGraph {w : Fin n → Bool // amcAdmissible w} :=\n  (amcHypercube n).induce {w | amcAdmissible w}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $c_{n,k}$ count the vertex subsets of $\\mathcal{M}_n$ whose induced subgraph is isomorphic to the Boolean hypercube $Q_k$. Its cube polynomial is $C_n(x)=\\sum_{k=0}^n c_{n,k}x^k$.",
+      "id": "induced-cubes",
+      "lean_fragment": "noncomputable def amcCubeCount (n k : ℕ) : ℕ :=\n  Nat.card {S : Finset {w : Fin n → Bool // amcAdmissible w} //\n    Nonempty ((amcGraph n).induce (S : Set _) ≃g amcHypercube k)}\n\nnoncomputable def amcCubePolynomial (n : ℕ) : Polynomial ℕ :=\n  ∑ k ∈ Finset.range (n + 1), Polynomial.monomial k (amcCubeCount n k)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The series starts at $n=1$. Under the empty-word convention in §1, $\\mathcal{M}_0$ has one vertex and $C_0(x)=1$.",
+      "id": "positive-length-series",
+      "lean_fragment": "noncomputable def amcCubeSeries : PowerSeries (Polynomial ℤ) :=\n  PowerSeries.mk fun n => if n = 0 then 0 else (amcCubePolynomial n).map (Nat.castRingHom ℤ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nS(z)(1-z^2)D=N(1-z^2)-2z^2D,\\qquad\nD=1-z-z^2-xz^3-x(1+x)z^5,\\qquad\nN=z+2z^2+3xz^3+5x(1+x)z^5.\n$$",
+      "id": "determining-identity",
+      "lean_fragment": "noncomputable def amcDenominator : PowerSeries (Polynomial ℤ) :=\n  1 - amcZ - amcZ ^ 2 - amcX * amcZ ^ 3 - amcX * (1 + amcX) * amcZ ^ 5\n\nnoncomputable def amcNumerator : PowerSeries (Polynomial ℤ) :=\n  amcZ + 2 * amcZ ^ 2 + 3 * amcX * amcZ ^ 3 + 5 * amcX * (1 + amcX) * amcZ ^ 5\n\n/-- The coefficient of z^n is the cube polynomial for positive lengths. -/\nnoncomputable def amcCubeSeries : PowerSeries (Polynomial ℤ) :=\n  PowerSeries.mk fun n => if n = 0 then 0 else (amcCubePolynomial n).map (Nat.castRingHom ℤ)\n\n/-- Wei and Yang, Associated Mersenne graphs, arXiv:2407.08237v1, Question 6.3. -/\ndef wishpool_target_prop : Prop :=\n  amcCubeSeries * (1 - amcZ ^ 2) * amcDenominator =\n    amcNumerator * (1 - amcZ ^ 2) - 2 * amcZ ^ 2 * amcDenominator",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "对正整数 $n$，关联梅森图 $\\mathcal{M}_n$ 的顶点是长度为 $n$ 的二进制串。在循环排列中，每段连续的 $1$ 紧接着一段严格更长的连续 $0$，这里的每一段都是极大的。两个顶点的汉明距离为 $1$ 时相邻。\n\n令 $c_{n,k}$ 为 $\\mathcal{M}_n$ 中诱导子图同构于布尔超立方体 $Q_k$ 的顶点子集数。其立方体多项式为 $C_n(x)=\\sum_{k=0}^n c_{n,k}x^k$。对每个 $n\\ge 1$ 求出 $C_n(x)$，具体地，证明 $S(z)=\\sum_{n\\ge 1}C_n(x)z^n$ 满足\n$$\nS(z)(1-z^2)D=N(1-z^2)-2z^2D,\\qquad\nD=1-z-z^2-xz^3-x(1+x)z^5,\\qquad\nN=z+2z^2+3xz^3+5x(1+x)z^5.\n$$",
+      "id": "bilingual-statement",
+      "lean_fragment": "private def amcCyclicAdd {n : ℕ} (i : Fin n) (j : ℕ) : Fin n :=\n  letI : NeZero n := ⟨Nat.ne_of_gt (Nat.zero_lt_of_lt i.isLt)⟩\n  Fin.ofNat n (i.val + j)\n\nprivate def amcPredecessor {n : ℕ} (i : Fin n) : Fin n :=\n  letI : NeZero n := ⟨Nat.ne_of_gt (Nat.zero_lt_of_lt i.isLt)⟩\n  Fin.ofNat n (i.val + n - 1)\n\nprivate def amcOneRunStart {n : ℕ} (w : Fin n → Bool) (i : Fin n) (r : ℕ) : Prop :=\n  w (amcPredecessor i) = false ∧\n    (∀ j < r, w (amcCyclicAdd i j) = true) ∧\n    w (amcCyclicAdd i r) = false\n\n/-- Each circular run of ones is immediately followed by a longer run of zeros. -/\ndef amcAdmissible {n : ℕ} (w : Fin n → Bool) : Prop :=\n  (n = 0 ∨ ∃ i, w i = false) ∧\n    ∀ i r, amcOneRunStart w i r → ∀ j ≤ r, w (amcCyclicAdd (amcCyclicAdd i r) j) = false\n\n/-- The Boolean hypercube with Hamming-distance-one adjacency. -/\ndef amcHypercube (n : ℕ) : SimpleGraph (Fin n → Bool) where\n  Adj u v := hammingDist u v = 1\n  symm := ⟨fun u v h => (hammingDist_comm v u).trans h⟩\n  loopless := ⟨fun u => by simp⟩\n\ndef amcGraph (n : ℕ) : SimpleGraph {w : Fin n → Bool // amcAdmissible w} :=\n  (amcHypercube n).induce {w | amcAdmissible w}\n\n/-- Count vertex subsets inducing a k-cube, each counted once. -/\nnoncomputable def amcCubeCount (n k : ℕ) : ℕ :=\n  Nat.card {S : Finset {w : Fin n → Bool // amcAdmissible w} //\n    Nonempty ((amcGraph n).induce (S : Set _) ≃g amcHypercube k)}\n\nnoncomputable def amcCubePolynomial (n : ℕ) : Polynomial ℕ :=\n  ∑ k ∈ Finset.range (n + 1), Polynomial.monomial k (amcCubeCount n k)\n\nprivate noncomputable def amcX : PowerSeries (Polynomial ℤ) := PowerSeries.C Polynomial.X\nprivate noncomputable def amcZ : PowerSeries (Polynomial ℤ) := PowerSeries.X\n\nnoncomputable def amcDenominator : PowerSeries (Polynomial ℤ) :=\n  1 - amcZ - amcZ ^ 2 - amcX * amcZ ^ 3 - amcX * (1 + amcX) * amcZ ^ 5\n\nnoncomputable def amcNumerator : PowerSeries (Polynomial ℤ) :=\n  amcZ + 2 * amcZ ^ 2 + 3 * amcX * amcZ ^ 3 + 5 * amcX * (1 + amcX) * amcZ ^ 5\n\n/-- The coefficient of z^n is the cube polynomial for positive lengths. -/\nnoncomputable def amcCubeSeries : PowerSeries (Polynomial ℤ) :=\n  PowerSeries.mk fun n => if n = 0 then 0 else (amcCubePolynomial n).map (Nat.castRingHom ℤ)\n\n/-- Wei and Yang, Associated Mersenne graphs, arXiv:2407.08237v1, Question 6.3. -/\ndef wishpool_target_prop : Prop :=\n  amcCubeSeries * (1 - amcZ ^ 2) * amcDenominator =\n    amcNumerator * (1 - amcZ ^ 2) - 2 * amcZ ^ 2 * amcDenominator",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-139e11c0f35ff195a70e6031889faf8a4fc5c480",
+  "reading": {
+    "en": {
+      "contribution": "The target states one formal series identity determining the induced hypercube count in each dimension at every positive length.",
+      "credit": "Jianxin Wei and Yujun Yang posed the question in their fixed July 2024 preprint. The TrureTuring project supplies the full series identity and its formal proof.",
+      "motivation": "Question 6.3 asks for the full cube polynomial. The source's vertex and edge counts supply its first two coefficients.",
+      "statement": "For a positive integer $n$, the associated Mersenne graph $\\mathcal{M}_n$ has as vertices the binary words of length $n$ in which every circular run of ones is immediately followed by a strictly longer run of zeros. Two vertices are adjacent when their Hamming distance is one.\n\nLet $c_{n,k}$ count the vertex subsets of $\\mathcal{M}_n$ whose induced subgraph is isomorphic to the Boolean hypercube $Q_k$. Its cube polynomial is $C_n(x)=\\sum_{k=0}^n c_{n,k}x^k$. Determine $C_n(x)$ for every $n\\ge 1$ by proving that $S(z)=\\sum_{n\\ge 1}C_n(x)z^n$ satisfies\n$$\nS(z)(1-z^2)D=N(1-z^2)-2z^2D,\\qquad\nD=1-z-z^2-xz^3-x(1+x)z^5,\\qquad\nN=z+2z^2+3xz^3+5x(1+x)z^5.\n$$",
+      "title": "Cube polynomials of associated Mersenne graphs"
+    },
+    "zh": {
+      "contribution": "形式目标用一个幂级数等式确定每个正长度的关联梅森图在各维的诱导超立方体计数。",
+      "credit": "Jianxin Wei 和 Yujun Yang 在 2024 年 7 月的固定预印本提出原问题。完整的生成级数公式及其形式化证明来自 TrureTuring 项目。",
+      "motivation": "原论文的问题 6.3 要求求出完整的立方体多项式。文中的顶点数和边数给出了其中最低两次的系数。",
+      "statement": "对正整数 $n$，关联梅森图 $\\mathcal{M}_n$ 的顶点是长度为 $n$ 的二进制串。在循环排列中，每段连续的 $1$ 紧接着一段严格更长的连续 $0$，这里的每一段都是极大的。两个顶点的汉明距离为 $1$ 时相邻。\n\n令 $c_{n,k}$ 为 $\\mathcal{M}_n$ 中诱导子图同构于布尔超立方体 $Q_k$ 的顶点子集数。其立方体多项式为 $C_n(x)=\\sum_{k=0}^n c_{n,k}x^k$。对每个 $n\\ge 1$ 求出 $C_n(x)$，具体地，证明 $S(z)=\\sum_{n\\ge 1}C_n(x)z^n$ 满足\n$$\nS(z)(1-z^2)D=N(1-z^2)-2z^2D,\\qquad\nD=1-z-z^2-xz^3-x(1+x)z^5,\\qquad\nN=z+2z^2+3xz^3+5x(1+x)z^5.\n$$",
+      "title": "关联梅森图的立方体多项式"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-053926-1ED1-WeiYangAssociatedMersenneCubePolynomial",
+  "review_scope": {
+    "boundary_cases": "Length zero is omitted from S. The Section 1 convention gives its polynomial 1 independently, while Section 3.1 uses zero vertices at n = 0. Dimension zero counts vertices. The all-zero word exists for every positive length.",
+    "correspondence": {
+      "conclusion": "The cleared identity determines C_n(x) for every positive n, because the multiplier has z-constant coefficient 1 in the integer polynomial coefficient ring.",
+      "correspondence": "Modular indexing preserves wraparound, Finsets represent induced graph copies, and coefficient extraction from the power series recovers the exact polynomial. Dimensions above n vanish by cardinality.",
+      "definitions": "The paper's labelled cyclic words and Hamming adjacency define the graph. Each induced copy is its vertex subset and has the graph structure inherited from the whole graph.",
+      "hypotheses": "A nonempty one-run of length r is immediately followed by at least r + 1 zeros. All positive lengths and all dimensions are included in the counts.",
+      "reviewer": "site-review-3CDWvGEghTjO9ulUW-nkk_B69qqPl-udeQc0zB7KuW4",
+      "scope": "The fixed source is the July 2024 arXiv v1 preprint. The paper's Theorems 3.1 and 3.8 concern vertices and edges. TrureTuring proves the full identity for Question 6.3.",
+      "source_statement": "Wei and Yang's arXiv:2407.08237v1, p. 18, Question 6.3 asks for the cube polynomial of the associated Mersenne graph at arbitrary length, using the preceding induced-copy definition."
+    },
+    "dependencies": "The target imports Mathlib graph, Hamming, formal power series and finite cardinality definitions. The verified solution imports TrureTuring's fixed AssociatedMersenneCubePolynomial module and uses result at line 945.",
+    "domains": "Lengths and dimensions are natural numbers. Each vertex is a Boolean function on Fin n, and the generating series is over ℤ[x]. The theorem determines every positive length.",
+    "nonvacuity": "At n = 3 the all-zero word and the three singleton-one words form a star, yielding 4 + 3x. The multiplier is invertible, so the identity gives a unique polynomial sequence.",
+    "preparer": "site-publication-139e11c0f35ff195a70e6031889faf8a4fc5c480",
+    "reviewer": "site-review-3CDWvGEghTjO9ulUW-nkk_B69qqPl-udeQc0zB7KuW4",
+    "source_sha256": "6d3c0d58f00605ac97f2feee7c7b0edecc04b8c80f9edc2527bbe1024454aa6d",
+    "target_digest": "070893618bc9dfa4b04bf5a4277e6b6ce85a43b73e266093183523f43671d392"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Jianxin Wei",
+      "Yujun Yang"
+    ],
+    "locator": "§6, p. 18, Question 6.3 and the definition of the cube polynomial immediately preceding it.",
+    "path": "README.md",
+    "prior_credit": "Jianxin Wei and Yujun Yang asked for the cube polynomial in Question 6.3 of the 2024 preprint. Their Theorems 3.1 and 3.8 concern the vertex and edge counts. The TrureTuring project proves the full generating series identity in D5.S3.Combinatorics.Hamming.AssociatedMersenneCubePolynomial.result at commit 837f9c718ae0607cf45876459311ba4677717d22.",
+    "revision": "139e11c0f35ff195a70e6031889faf8a4fc5c480",
+    "sha256": "6d3c0d58f00605ac97f2feee7c7b0edecc04b8c80f9edc2527bbe1024454aa6d"
+  },
+  "source_digest": "6d3c0d58f00605ac97f2feee7c7b0edecc04b8c80f9edc2527bbe1024454aa6d",
+  "sources": {
+    "README.md": {
+      "sha256": "6d3c0d58f00605ac97f2feee7c7b0edecc04b8c80f9edc2527bbe1024454aa6d"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Combinatorics.SimpleGraph.Maps\nimport Mathlib.InformationTheory.Hamming\nimport Mathlib.RingTheory.PowerSeries.Basic\nimport Mathlib.SetTheory.Cardinal.Finite\n\nopen scoped BigOperators Classical\n\nprivate def amcCyclicAdd {n : ℕ} (i : Fin n) (j : ℕ) : Fin n :=\n  letI : NeZero n := ⟨Nat.ne_of_gt (Nat.zero_lt_of_lt i.isLt)⟩\n  Fin.ofNat n (i.val + j)\n\nprivate def amcPredecessor {n : ℕ} (i : Fin n) : Fin n :=\n  letI : NeZero n := ⟨Nat.ne_of_gt (Nat.zero_lt_of_lt i.isLt)⟩\n  Fin.ofNat n (i.val + n - 1)\n\nprivate def amcOneRunStart {n : ℕ} (w : Fin n → Bool) (i : Fin n) (r : ℕ) : Prop :=\n  w (amcPredecessor i) = false ∧\n    (∀ j < r, w (amcCyclicAdd i j) = true) ∧\n    w (amcCyclicAdd i r) = false\n\n/-- Each circular run of ones is immediately followed by a longer run of zeros. -/\ndef amcAdmissible {n : ℕ} (w : Fin n → Bool) : Prop :=\n  (n = 0 ∨ ∃ i, w i = false) ∧\n    ∀ i r, amcOneRunStart w i r → ∀ j ≤ r, w (amcCyclicAdd (amcCyclicAdd i r) j) = false\n\n/-- The Boolean hypercube with Hamming-distance-one adjacency. -/\ndef amcHypercube (n : ℕ) : SimpleGraph (Fin n → Bool) where\n  Adj u v := hammingDist u v = 1\n  symm := ⟨fun u v h => (hammingDist_comm v u).trans h⟩\n  loopless := ⟨fun u => by simp⟩\n\ndef amcGraph (n : ℕ) : SimpleGraph {w : Fin n → Bool // amcAdmissible w} :=\n  (amcHypercube n).induce {w | amcAdmissible w}\n\n/-- Count vertex subsets inducing a k-cube, each counted once. -/\nnoncomputable def amcCubeCount (n k : ℕ) : ℕ :=\n  Nat.card {S : Finset {w : Fin n → Bool // amcAdmissible w} //\n    Nonempty ((amcGraph n).induce (S : Set _) ≃g amcHypercube k)}\n\nnoncomputable def amcCubePolynomial (n : ℕ) : Polynomial ℕ :=\n  ∑ k ∈ Finset.range (n + 1), Polynomial.monomial k (amcCubeCount n k)\n\nprivate noncomputable def amcX : PowerSeries (Polynomial ℤ) := PowerSeries.C Polynomial.X\nprivate noncomputable def amcZ : PowerSeries (Polynomial ℤ) := PowerSeries.X\n\nnoncomputable def amcDenominator : PowerSeries (Polynomial ℤ) :=\n  1 - amcZ - amcZ ^ 2 - amcX * amcZ ^ 3 - amcX * (1 + amcX) * amcZ ^ 5\n\nnoncomputable def amcNumerator : PowerSeries (Polynomial ℤ) :=\n  amcZ + 2 * amcZ ^ 2 + 3 * amcX * amcZ ^ 3 + 5 * amcX * (1 + amcX) * amcZ ^ 5\n\n/-- The coefficient of z^n is the cube polynomial for positive lengths. -/\nnoncomputable def amcCubeSeries : PowerSeries (Polynomial ℤ) :=\n  PowerSeries.mk fun n => if n = 0 then 0 else (amcCubePolynomial n).map (Nat.castRingHom ℤ)\n\n/-- Wei and Yang, Associated Mersenne graphs, arXiv:2407.08237v1, Question 6.3. -/\ndef wishpool_target_prop : Prop :=\n  amcCubeSeries * (1 - amcZ ^ 2) * amcDenominator =\n    amcNumerator * (1 - amcZ ^ 2) - 2 * amcZ ^ 2 * amcDenominator\n",
+    "state": "preparing",
+    "target_digest": "070893618bc9dfa4b04bf5a4277e6b6ce85a43b73e266093183523f43671d392"
+  },
+  "target_id": "proposition"
+}
